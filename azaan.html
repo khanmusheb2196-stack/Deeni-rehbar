@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azaan Alerts - Deeni Rehbar</title>
+    <style>
+        :root { --p-green: #004d40; --gold: #c5a059; --bg-light: #f4fbf4; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-light); margin: 0; padding: 0; }
+        .header { background: var(--p-green); color: white; padding: 20px; text-align: center; position: relative; }
+        .back-btn { position: absolute; left: 15px; top: 22px; text-decoration: none; color: white; font-size: 20px; }
+        .azaan-container { padding: 20px; max-width: 500px; margin: auto; }
+        .azaan-card { 
+            background: white; margin-bottom: 15px; padding: 20px; border-radius: 20px; 
+            display: flex; justify-content: space-between; align-items: center; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e0eee0;
+        }
+        .namaz-name { font-size: 20px; font-weight: bold; color: var(--p-green); }
+        .namaz-time { font-size: 15px; color: var(--gold); font-weight: 600; }
+        .toggle-mic {
+            font-size: 22px; cursor: pointer; width: 50px; height: 50px; border-radius: 50%;
+            background: #eee; border: none; display: flex; align-items: center; justify-content: center;
+        }
+        .toggle-mic.active { background: var(--p-green); color: white; }
+        .status-badge { text-align: center; font-size: 14px; color: #555; margin-top: 20px; padding: 10px; background: #e8f5e9; border-radius: 10px; line-height: 1.5; }
+        .hijri-style { font-size: 14px; color: #ffeb3b; margin-top: 5px; font-weight: bold; }
+        
+        #setup-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); color: white; display: flex;
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000; text-align: center; padding: 20px;
+        }
+        .start-btn { background: var(--gold); border: none; padding: 15px 30px; color: white; border-radius: 30px; font-size: 18px; margin-top: 20px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="setup-overlay">
+        <h3>Azaan Alerts Activate Karein</h3>
+        <p>Sahi waqt par Azaan sunne ke liye niche button dabayein.</p>
+        <button class="start-btn" onclick="startApp()">ACTIVATE NOW</button>
+    </div>
+
+    <div class="header">
+        <a href="index.html" class="back-btn">←</a>
+        <h2 style="margin:0;">📢 Azaan Alerts</h2>
+        <div id="hijri-date" class="hijri-style">Islamic Date Loading...</div>
+    </div>
+
+    <div class="azaan-container" id="main-list">
+        <div class="azaan-card" id="card-Fajr">
+            <div class="info-part">
+                <span class="namaz-name">Fajr (فجر)</span><br>
+                <span class="namaz-time" id="fajr-t">Loading...</span>
+            </div>
+            <button class="toggle-mic" onclick="toggleAlert('Fajr', this)">🔔</button>
+        </div>
+        <div class="azaan-card" id="card-Dhuhr">
+            <div class="info-part">
+                <span class="namaz-name">Dhuhr (ظہر)</span><br>
+                <span class="namaz-time" id="dhuhr-t">Loading...</span>
+            </div>
+            <button class="toggle-mic" onclick="toggleAlert('Dhuhr', this)">🔔</button>
+        </div>
+        <div class="azaan-card" id="card-Asr">
+            <div class="info-part">
+                <span class="namaz-name">Asr (عصر)</span><br>
+                <span class="namaz-time" id="asr-t">Loading...</span>
+            </div>
+            <button class="toggle-mic" onclick="toggleAlert('Asr', this)">🔔</button>
+        </div>
+        <div class="azaan-card" id="card-Maghrib">
+            <div class="info-part">
+                <span class="namaz-name">Maghrib (مغرب)</span><br>
+                <span class="namaz-time" id="maghrib-t">Loading...</span>
+            </div>
+            <button class="toggle-mic" onclick="toggleAlert('Maghrib', this)">🔔</button>
+        </div>
+        <div class="azaan-card" id="card-Isha">
+            <div class="info-part">
+                <span class="namaz-name">Isha (عشاء)</span><br>
+                <span class="namaz-time" id="isha-t">Loading...</span>
+            </div>
+            <button class="toggle-mic" onclick="toggleAlert('Isha', this)">🔔</button>
+        </div>
+
+        <p class="status-badge" id="status-text">Waqt load ho raha hai...</p>
+    </div>
+
+    <audio id="local-azaan-player" preload="auto"></audio>
+
+    <script>
+        const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+        let prayerTimings = {}; // Isme 24-hour format rahega background checking ke liye
+        let isAppActivated = false;
+        let lastPlayedTime = "";
+
+        // 12-hour format mein convert karne ka function (Display ke liye)
+        const t12 = (time) => {
+            if (!time) return "--:--";
+            let [hrs, mins] = time.split(':');
+            hrs = parseInt(hrs);
+            const suffix = hrs >= 12 ? " PM" : " AM";
+            hrs = hrs % 12 || 12; 
+            return `${hrs}:${mins.padStart(2, '0')}${suffix}`;
+        };
+
+        function startApp() {
+            const audio = document.getElementById('local-azaan-player');
+            audio.play().then(() => { audio.pause(); }).catch(e => console.log("Audio Ready"));
+
+            document.getElementById('setup-overlay').style.display = 'none';
+            isAppActivated = true;
+            localStorage.setItem('azaan_app_active', 'true');
+            document.getElementById('status-text').innerText = "🟢 System Active: App khuli rehne par Azaan bajegi.";
+        }
+
+        window.onload = function() {
+            getLocationAndFetchTimings();
+            loadSettings();
+            if(localStorage.getItem('azaan_app_active') === 'true') {
+                document.getElementById('setup-overlay').style.display = 'none';
+                isAppActivated = true;
+            }
+            // Har second current time check karne ka loop
+            setInterval(checkTimeAndPlay, 1000);
+            
+            // Har 1 ghante mein timing automatic background mein update karne ke liye
+            setInterval(getLocationAndFetchTimings, 3600000);
+        };
+
+        function getLocationAndFetchTimings() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    fetchTimings(lat, lon);
+                }, () => {
+                    // Agar user location block karde toh Default (Agra/Delhi Region)
+                    fetchTimings(27.1767, 78.0081); 
+                });
+            } else {
+                fetchTimings(27.1767, 78.0081);
+            }
+        }
+
+        function fetchTimings(lat, lon) {
+            // method=1 -> Karachi (Subcontinent Standard), school=1 -> Hanafi
+            fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=1&school=1`)
+                .then(r => r.json())
+                .then(d => {
+                    // Original 24-hour timings object ko save kar rhe hain calculation ke liye
+                    prayerTimings = d.data.timings; 
+                    
+                    // UI standard format me update karne ke liye
+                    document.getElementById('fajr-t').innerText = t12(prayerTimings.Fajr);
+                    document.getElementById('dhuhr-t').innerText = t12(prayerTimings.Dhuhr);
+                    document.getElementById('asr-t').innerText = t12(prayerTimings.Asr);
+                    document.getElementById('maghrib-t').innerText = t12(prayerTimings.Maghrib);
+                    document.getElementById('isha-t').innerText = t12(prayerTimings.Isha);
+                    
+                    // Hijri Date update karne ke liye
+                    document.getElementById('hijri-date').innerText = 
+                        d.data.date.hijri.day + " " + d.data.date.hijri.month.en + " " + d.data.date.hijri.year + " AH";
+
+                    if(isAppActivated) {
+                        document.getElementById('status-text').innerText = "🟢 System Active: Hanafi Timings load ho chuki hain.";
+                    }
+                }).catch(err => {
+                    document.getElementById('status-text').innerText = "❌ Internet check karein ya timing load nahi ho saki!";
+                });
+        }
+
+        function toggleAlert(name, btn) {
+            btn.classList.toggle('active');
+            localStorage.setItem(`alert_${name}`, btn.classList.contains('active'));
+        }
+
+        function loadSettings() {
+            prayers.forEach(p => {
+                if(localStorage.getItem(`alert_${p}`) === null) {
+                    localStorage.setItem(`alert_${p}`, 'true');
+                }
+                if(localStorage.getItem(`alert_${p}`) === 'true') {
+                    const card = document.getElementById(`card-${p}`);
+                    if(card) card.querySelector('.toggle-mic').classList.add('active');
+                }
+            });
+        }
+
+        function checkTimeAndPlay() {
+            if(!isAppActivated || !prayerTimings['Fajr']) return;
+
+            const now = new Date();
+            // API se matching ke liye 24-hour HH:MM nikalna
+            const currentMin = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            if(currentMin === lastPlayedTime) return;
+
+            prayers.forEach(p => {
+                // API ka format "05:12" jaisa hota hai, isliye seedhe check lagaya
+                if(prayerTimings[p] && currentMin === prayerTimings[p].substring(0, 5)) {
+                    if(localStorage.getItem(`alert_${p}`) === 'true') {
+                        playAzaanSound(p);
+                        lastPlayedTime = currentMin; // Do baar play hone se rokne ke liye
+                    }
+                }
+            });
+        }
+
+        function playAzaanSound(pName) {
+            const audio = document.getElementById('local-azaan-player');
+            audio.src = pName === 'Fajr' ? 'fajr.mp3' : 'adhan.mp3';
+            
+            audio.play()
+                .then(() => {
+                    document.getElementById('status-text').innerText = `📢 ${pName} ki Azaan chal rahi hai...`;
+                })
+                .catch(e => console.error("Audio play nahi ho saki:", e));
+
+            audio.onended = () => {
+                document.getElementById('status-text').innerText = "🟢 System Active: Agli namaz ka intezaar...";
+            };
+        }
+    </script>
+</body>
+</html>

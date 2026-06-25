@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urdu Learning Center</title>
+    <style>
+        :root {
+            --p-green: #004d40;
+            --gold: #c5a059;
+            --white: #ffffff;
+            --bg-light: #f4fbf4;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-light); margin: 0; padding: 0; }
+
+        /* Header */
+        .header { background: var(--p-green); color: white; padding: 20px; text-align: center; border-radius: 0 0 25px 25px; }
+        
+        /* Stats Dashboard */
+        .progress-stats { background: white; margin: -20px 20px 20px; padding: 15px; border-radius: 15px; display: flex; justify-content: space-around; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .stat-item { text-align: center; }
+        .stat-val { display: block; font-weight: bold; color: var(--p-green); font-size: 18px; }
+        .stat-lab { font-size: 10px; color: #888; }
+
+        /* Level Cards */
+        .levels-container { padding: 10px 20px 100px; }
+        
+        .level-card { 
+            background: white; 
+            margin-bottom: 15px; 
+            padding: 15px; 
+            border-radius: 20px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            border: 1px solid #e0eee0;
+            position: relative;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .level-card.active { border: 2px solid var(--p-green); }
+        .level-card.locked { opacity: 0.7; background: #f9f9f9; cursor: not-allowed; }
+
+        .level-info { display: flex; align-items: center; gap: 15px; }
+        .book-icon { font-size: 30px; background: #f0fdf4; padding: 10px; border-radius: 12px; }
+        
+        .book-details h3 { margin: 0; font-size: 14px; color: var(--p-green); }
+        .book-details p { margin: 5px 0 0; font-size: 10px; color: #666; }
+
+        .progress-circle { font-size: 12px; font-weight: bold; color: var(--gold); }
+        .lock-icon { font-size: 18px; color: #ccc; }
+
+        /* Start Button */
+        .btn-start { 
+            background: var(--p-green); color: white; border: none; padding: 8px 15px; 
+            border-radius: 10px; font-size: 12px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0;">Urdu Markaz</h2>
+        <p style="font-size: 12px; opacity: 0.8;">Apni Urdu behtar banayein</p>
+    </div>
+
+    <div class="progress-stats">
+        <div class="stat-item">
+            <span class="stat-val">25%</span>
+            <span class="stat-lab">Total Padha</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-val">12</span>
+            <span class="stat-lab">Sabaq (Lessons)</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-val">🪙 150</span>
+            <span class="stat-lab">Points</span>
+        </div>
+    </div>
+
+    <div class="levels-container">
+        
+        <div class="level-card active" onclick="location.href='qaida.html'">
+            <div class="level-info">
+                <span class="book-icon">📖</span>
+                <div class="book-details">
+                    <h3>Urdu Qaida (Alif, Bey...)</h3>
+                    <p>Haroof aur unki pehchan</p>
+                </div>
+            </div>
+            <div class="progress-circle">80%</div>
+        </div>
+
+        <div class="level-card" onclick="location.href='pehli_kitab.html'">
+            <div class="level-info">
+                <span class="book-icon">📚</span>
+                <div class="book-details">
+                    <h3>Urdu ki Pehli Kitab</h3>
+                    <p>Chote alfaz aur jumle</p>
+                </div>
+            </div>
+            <button class="btn-start">Shuru Karein</button>
+        </div>
+
+        <div class="level-card locked">
+            <div class="level-info">
+                <span class="book-icon">📗</span>
+                <div class="book-details">
+                    <h3>Urdu ki Dusri Kitab</h3>
+                    <p>Kahaniyan aur Imla</p>
+                </div>
+            </div>
+            <span class="lock-icon">🔒</span>
+        </div>
+
+        <div class="level-card locked">
+            <div class="level-info">
+                <span class="book-icon">📘</span>
+                <div class="book-details">
+                    <h3>Urdu ki Teesri Kitab</h3>
+                    <p>Advanced Urdu Grammar</p>
+                </div>
+            </div>
+            <span class="lock-icon">🔒</span>
+        </div>
+
+        <div class="level-card locked">
+            <div class="level-info">
+                <span class="book-icon">📙</span>
+                <div class="book-details">
+                    <h3>Urdu ki Chauthi Kitab</h3>
+                    <p>Adab aur Calligraphy</p>
+                </div>
+            </div>
+            <span class="lock-icon">🔒</span>
+        </div>
+
+    </div>
+
+</body>
+</html>

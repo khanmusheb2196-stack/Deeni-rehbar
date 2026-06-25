@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hijri Calendar - Deeni Rehbar</title>
+    <style>
+        :root {
+            --p-green: #004d40;
+            --s-green: #00332c;
+            --gold: #c5a059;
+            --white: #ffffff;
+            --bg-light: #f4fbf4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-light);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .header {
+            width: 100%;
+            background: var(--p-green);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0 10px;
+        }
+
+        .calendar-card {
+            width: 85%;
+            max-width: 380px;
+            background: var(--white);
+            margin-top: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border-top: 8px solid var(--p-green);
+            text-align: center;
+        }
+
+        .hijri-section {
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--p-green), var(--s-green));
+            color: white;
+        }
+
+        .icon-box { font-size: 50px; margin-bottom: 10px; }
+
+        .hijri-main { 
+            color: var(--gold); 
+            font-size: 32px; 
+            font-weight: 800; 
+            margin: 10px 0; 
+        }
+
+        .english-sub { 
+            padding: 25px;
+            color: #666; 
+            font-size: 18px; 
+            font-weight: 500;
+            background: var(--white);
+        }
+
+        .footer-note {
+            font-size: 12px;
+            color: #999;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <button class="back-btn" onclick="location.href='index.html'">←</button>
+        <span style="font-weight: bold; font-size: 1.1rem;">Islamic Date</span>
+        <span style="font-size: 1.2rem;">📅</span>
+    </div>
+
+    <div class="calendar-card">
+        <div class="hijri-section">
+            <div class="icon-box">🌙</div>
+            <div class="hijri-main" id="hijriDisplay">Loading...</div>
+        </div>
+        <div class="english-sub" id="englishDisplay">Loading...</div>
+    </div>
+
+    <p class="footer-note">Note: Hijri date is based on global calculations.</p>
+
+    <script>
+        function getDates() {
+            const today = new Date();
+            
+            // Hijri Date Calculation (Aapki purani logic)
+            const hijriOptions = { day: 'numeric', month: 'long', year: 'numeric' };
+            const hijri = new Intl.DateTimeFormat('en-u-ca-islamic-uma-nu-latn', hijriOptions).format(today);
+            
+            // Gregorian (English) Date
+            const english = today.toLocaleDateString('en-GB', { 
+                weekday: 'long', 
+                day: 'numeric', 
+                month: 'long', 
+                year: 'numeric' 
+            });
+
+            document.getElementById('hijriDisplay').innerText = hijri;
+            document.getElementById('englishDisplay').innerText = english;
+        }
+        
+        // Load dates on start
+        getDates();
+    </script>
+
+</body>
+</html>
